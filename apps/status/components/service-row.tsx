@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { availability, dayStatus } from "../lib/state";
+import { dayStatus, formatUptime } from "../lib/state";
 import type { Day, Health, PublicService } from "../lib/types";
 import { ServiceIcon } from "./icons";
 
@@ -11,11 +11,6 @@ export const LABELS: Record<Health, string> = {
 	outage: "Outage",
 	unknown: "No recent data",
 };
-
-export function formatUptime(days: Day[]): string {
-	const value = availability(days);
-	return value === null ? "—" : `${value === 100 ? "100" : value.toFixed(2)}%`;
-}
 
 export function formatDate(date: string): string {
 	return new Date(date).toLocaleDateString("en-US", {

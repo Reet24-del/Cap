@@ -71,6 +71,12 @@ export function availability(days: Day[]): number | null {
 		: null;
 }
 
+export function formatUptime(days: Day[]): string {
+	const value = availability(days);
+	if (value === null) return "—";
+	return value === 100 ? "100%" : `${Math.min(value, 99.99).toFixed(2)}%`;
+}
+
 export function applyResult(
 	state: MonitorState,
 	id: string,

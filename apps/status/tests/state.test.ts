@@ -7,6 +7,7 @@ import {
 	dayStatus,
 	emptyState,
 	firstMonitoredDay,
+	formatUptime,
 	isStale,
 	publicSnapshot,
 	STALE_AFTER_MS,
@@ -114,6 +115,29 @@ describe("monitor state", () => {
 				{ date: "2026-10-13", operational: 0, degraded: 0, outage: 0 },
 			]),
 		).toBeNull();
+	});
+
+	test("never rounds failed checks up to full uptime", () => {
+		const day = (operational: number, degraded: number, outage: number) => ({
+			date: "2026-10-13",
+			operational,
+			degraded,
+			outage,
+		});
+		expect(formatUptime([day(25_919, 0, 1)])).toBe("99.99%");
+		expect(formatUptime([day(25_919, 1, 0)])).toBe("99.99%");
+		expect(formatUptime([day(9_999, 0, 1)])).toBe("99.99%");
+		const quiet = day(25_920, 0, 0);
+		expect(formatUptime([day(9_999, 0, 1), quiet])).toBe("99.99%");
+		expect(formatUptime([day(19_999, 0, 1)])).toBe("99.99%");
+		expect(formatUptime([day(39_998, 0, 2)])).toBe("99.99%");
+		expect(formatUptime([day(287, 0, 1)])).toBe("99.65%");
+		expect(formatUptime([day(9, 0, 1)])).toBe("90.00%");
+		expect(formatUptime([day(2, 0, 1)])).toBe("66.67%");
+		expect(formatUptime([day(0, 0, 1)])).toBe("0.00%");
+		expect(formatUptime([quiet])).toBe("100%");
+		expect(formatUptime([day(0, 0, 0)])).toBe("—");
+		expect(formatUptime([])).toBe("—");
 	});
 
 	test("expired resolved incidents disappear even when the collector stops", () => {
