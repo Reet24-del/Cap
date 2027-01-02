@@ -19,6 +19,12 @@ describe("currencyForCountry", () => {
 		}
 	});
 
+	it("maps Bulgaria (euro since 2026) and Martinique to EUR", () => {
+		for (const country of ["BG", "MQ"]) {
+			expect(currencyForCountry(country)).toBe("eur");
+		}
+	});
+
 	it("falls back to USD for non-euro EU countries", () => {
 		for (const country of ["SE", "PL", "DK", "CZ", "HU", "NO", "CH"]) {
 			expect(currencyForCountry(country)).toBe("usd");
